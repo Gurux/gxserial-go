@@ -1,6 +1,33 @@
+// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
+
 // Package gxserial provides a cross‑platform serial‑port media implementation
 // used by Gurux components (see https://www.gurux.org).  It satisfies the
-// gxcommon.IGXMedia interface and exposes a simple, Go‑idiomatic API for
+// gxcommon.Media interface and exposes a simple, Go‑idiomatic API for
 // opening a connection, sending and receiving data, and subscribing to events
 // such as received bytes, trace information, errors and state changes.
 //
@@ -11,19 +38,19 @@
 //
 // # Features
 //
-//   * Configurable serial settings (port name, baud rate, data bits, parity,
+//   - Configurable serial settings (port name, baud rate, data bits, parity,
 //     stop bits).
-//   * Asynchronous callbacks and optional synchronous request/response mode.
-//   * Framing: optional end‑of‑packet (EOP) marker defined as a byte, string or
+//   - Asynchronous callbacks and optional synchronous request/response mode.
+//   - Framing: optional end‑of‑packet (EOP) marker defined as a byte, string or
 //     arbitrary []byte.  Turning off EOP gives raw stream access.
-//   * Timeouts: connection and I/O timeouts expressed as time.Duration values.
-//   * Tracing: configurable trace level and mask for sent/received/error/info
+//   - Receive timeouts use milliseconds. Context methods support cancellation.
+//   - Tracing: configurable trace level and mask for sent/received/error/info
 //     messages.
-//   * Events: Received, Error, Trace and MediaState handlers; callbacks are
+//   - Events: Received, Error, Trace and MediaState handlers; callbacks are
 //     safe for concurrent use.
-//   * Concurrency: safe for concurrent reads and writes; Close unblocks pending
+//   - Concurrency: safe for concurrent reads and writes; Close unblocks pending
 //     I/O operations.
-//   * Helpers such as GetPortNames to enumerate available serial ports on the
+//   - Helpers such as PortNames to enumerate available serial ports on the
 //     host operating system.
 //
 // # Usage
@@ -35,12 +62,12 @@
 //
 // Example:
 //
-//	media := gxserial.NewGXSerial("COM1", gxserial.BaudRate9600, 8, gxserial.ParityNone, gxserial.StopBitsOne)
+//	media := gxserial.NewGXSerial("COM1", 9600, 8, gxcommon.ParityNone, gxcommon.StopBitsOne)
 //
-//	media.SetOnReceived(func(m gxserial.IGXMedia, e gxserial.ReceiveEventArgs) {
+//	media.SetOnReceived(func(m gxcommon.Media, e gxcommon.ReceiveEventArgs) {
 //	    // handle e.Data(), e.SenderInfo()
 //	})
-//	media.SetOnError(func(m gxserial.IGXMedia, err error) {
+//	media.SetOnError(func(m gxcommon.Media, err error) {
 //	    // log or handle error
 //	})
 //
@@ -50,11 +77,11 @@
 //	defer media.Close()
 //
 //	// send bytes; receive happens via the callback or via blocking Receive.
-//	_, _ = media.Send([]byte{0x01, 0x02, 0x03})
+//	_ = media.Send([]byte{0x01, 0x02, 0x03}, "")
 //
 // # Additional helpers
 //
-// GetPortNames returns a slice of port names valid for the current platform
+// PortNames returns a slice of port names valid for the current platform
 // ("COM1"/"COM2" on Windows, "/dev/ttyUSB0" etc. on Unix‑like systems).
 //
 // # Referencing examples

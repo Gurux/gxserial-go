@@ -1,48 +1,41 @@
+// --------------------------------------------------------------------------
+// Gurux Ltd
+//
+// Copyright (c) Gurux Ltd.
+//
+// This file is part of Gurux Device Framework.
+//
+// Commit: $Format:%H$
+// Date:   $Format:%cI$
+//
+// This software is available under either of the following licenses:
+//
+// 1. GNU General Public License, version 2 only (GPL-2.0-only).
+//    See the LICENSE file included with this distribution.
+//
+// 2. A commercial license granted by Gurux Ltd under a separate written
+//    agreement. Use under this option requires a valid commercial license
+//    and is governed by the terms of that agreement.
+//
+// If you have not obtained a commercial license from Gurux Ltd,
+// use of this software is governed by GPL-2.0-only.
+//
+// Commercial licensing: https://www.gurux.fi/
+//
+// SPDX-License-Identifier: GPL-2.0-only OR LicenseRef-Gurux-Commercial
+// --------------------------------------------------------------------------
+
 //go:build darwin
 
 package gxserial
-
-// --------------------------------------------------------------------------
-//
-//	Gurux Ltd
-//
-// Filename:        $HeadURL$
-//
-// Version:         $Revision$,
-//
-//	$Date$
-//	$Author$
-//
-// # Copyright (c) Gurux Ltd
-//
-// ---------------------------------------------------------------------------
-//
-//	DESCRIPTION
-//
-// This file is a part of Gurux Device Framework.
-//
-// Gurux Device Framework is Open Source software; you can redistribute it
-// and/or modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; version 2 of the License.
-// Gurux Device Framework is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-// See the GNU General Public License for more details.
-//
-// More information of Gurux products: https://www.gurux.org
-//
-// This code is licensed under the GNU General Public License v2.
-// Full text may be retrieved at http://www.gnu.org/licenses/gpl-2.0.txt
-// ---------------------------------------------------------------------------
 
 import (
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"unsafe"
 
-	"github.com/Gurux/gxcommon-go"
+	"github.com/Gurux/gxcommon-go/v2"
 	"golang.org/x/sys/unix"
 )
 
@@ -111,8 +104,7 @@ func openPort(cfg *GXSerial) error {
 	// (iflag, oflag, cflag, lflag, ispeed, ospeed, cc) = tcgetattr
 	t, err := unix.IoctlGetTermios(fd, unix.TIOCGETA)
 	if err != nil {
-		cfg.s.close()
-		return err
+		return errors.Join(err, cfg.s.close())
 	}
 	t.Cflag |= unix.CLOCAL | unix.CREAD
 	t.Lflag &^= unix.ICANON | unix.ECHO | unix.ECHOE | unix.ECHOK | unix.ECHONL | unix.ISIG | unix.IEXTEN
@@ -134,8 +126,7 @@ func openPort(cfg *GXSerial) error {
 	case 8:
 		t.Cflag |= unix.CS8
 	default:
-		cfg.s.close()
-		return errors.New("invalid databits (must be 5..8)")
+		return errors.Join(errors.New("invalid databits (must be 5..8)"), cfg.s.close())
 	}
 
 	// Stop bits
@@ -145,8 +136,7 @@ func openPort(cfg *GXSerial) error {
 	case 2:
 		t.Cflag |= unix.CSTOPB
 	default:
-		cfg.s.close()
-		return errors.New("invalid stopbits (must be 1 or 2)")
+		return errors.Join(errors.New("invalid stopbits (must be 1 or 2)"), cfg.s.close())
 	}
 
 	// setup parity
@@ -175,47 +165,41 @@ func openPort(cfg *GXSerial) error {
 		}
 	case gxcommon.ParityMark:
 		if !hasCMSPAR {
-			cfg.s.close()
-			return errors.New("mark parity requested but CMSPAR not supported")
+			return errors.Join(errors.New("mark parity requested but CMSPAR not supported"), cfg.s.close())
 		}
 		t.Cflag |= unix.PARENB | CMSPAR | unix.PARODD
 	case gxcommon.ParitySpace:
 		if !hasCMSPAR {
-			cfg.s.close()
-			return errors.New("space parity requested but CMSPAR not supported")
+			return errors.Join(errors.New("space parity requested but CMSPAR not supported"), cfg.s.close())
 		}
 		t.Cflag |= unix.PARENB | CMSPAR
 		t.Cflag &^= unix.PARODD
 	default:
-		cfg.s.close()
-		return errors.New("invalid parity")
+		return errors.Join(errors.New("invalid parity"), cfg.s.close())
 	}
 
 	t.Iflag &^= unix.IXON | unix.IXOFF
 	t.Cflag &^= unix.CRTSCTS
-	if err := unix.IoctlSetTermios(fd, unix.TIOCSETA, t); err != nil {
-		cfg.s.close()
-		return err
+	if cfg.Handshake&gxcommon.HandshakeXONXOFF != 0 {
+		t.Iflag |= unix.IXON | unix.IXOFF
 	}
-	if err := ioctlSetIntPointer(fd, unix.TIOCFLUSH, unix.TCIOFLUSH); err != nil {
-		cfg.s.close()
-		return err
+	if cfg.Handshake&gxcommon.HandshakeRequestToSend != 0 {
+		t.Cflag |= unix.CRTSCTS
+	}
+	if err := unix.IoctlSetTermios(fd, unix.TIOCSETA, t); err != nil {
+		return errors.Join(err, cfg.s.close())
+	}
+	if err := unix.IoctlSetPointerInt(fd, unix.TIOCFLUSH, unix.TCIOFLUSH); err != nil {
+		return errors.Join(err, cfg.s.close())
+	}
+	if err := cfg.configureLines(fd); err != nil {
+		return errors.Join(err, cfg.s.close())
 	}
 	cfg.s.r, cfg.s.w, err = os.Pipe()
 	if err != nil {
-		cfg.s.close()
-		return err
+		return errors.Join(err, cfg.s.close())
 	}
 	_ = unix.SetNonblock(int(cfg.s.r.Fd()), true)
-	return nil
-}
-
-func ioctlSetIntPointer(fd int, req uint, value int) error {
-	v := value
-	_, _, errno := unix.Syscall(unix.SYS_IOCTL, uintptr(fd), uintptr(req), uintptr(unsafe.Pointer(&v)))
-	if errno != 0 {
-		return errno
-	}
 	return nil
 }
 
@@ -366,50 +350,10 @@ func (p *port) getBytesToWrite() (int, error) {
 	return n, nil
 }
 
-func (p *port) read() ([]byte, error) {
-	if err := p.ensureOpen(); err != nil {
-		return nil, err
+func (p *port) flush(input bool) error {
+	if input {
+		return unix.IoctlSetPointerInt(p.fd, unix.TIOCFLUSH, 1)
 	}
-	if p.r == nil {
-		return nil, errors.New("read not initialized: closedR is nil")
-	}
-
-	pfds := []unix.PollFd{
-		{Fd: int32(p.fd), Events: unix.POLLIN},
-		{Fd: int32(p.r.Fd()), Events: unix.POLLIN},
-	}
-	//For some reasons close might hang sometimes if infinity value is used.
-	_, err := unix.Poll(pfds, 100)
-	if err != nil {
-		return nil, err
-	}
-	if (pfds[1].Revents & unix.POLLIN) != 0 {
-		return nil, nil
-	}
-
-	cnt, _ := p.getBytesToRead()
-	if cnt <= 0 {
-		cnt = 1
-	}
-	buf := make([]byte, cnt)
-	n, err := p.f.Read(buf)
-	if err != nil {
-		return nil, err
-	}
-	cnt, _ = p.getBytesToRead()
-	if cnt != 0 {
-		ret, err := p.read()
-		if err != nil {
-			return nil, err
-		}
-		return append(buf[:n], ret...), nil
-	}
-	return buf[:n], nil
+	return unix.IoctlSetPointerInt(p.fd, unix.TIOCFLUSH, 2)
 }
-
-func (p *port) write(data []byte) (int, error) {
-	if err := p.ensureOpen(); err != nil {
-		return 0, err
-	}
-	return p.f.Write(data)
-}
+func (p *port) enableRS485() error { return unix.ENOTSUP }

@@ -9,7 +9,7 @@
             "program": "main.go",
             "args": [
                 "-lang", "de",
-                "-S", "COM3",
+                "-S", "COM5",
                 "-m", "Hello world!",                
                 "-t", "Verbose"                
             ],
