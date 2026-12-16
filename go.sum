@@ -1,5 +1,5 @@
-github.com/Gurux/gxcommon-go/v2 v2.0.3 h1:fadp+Hoqh2ialGGfNWUYP649V4BtmIIFC7UX7CCATVA=
-github.com/Gurux/gxcommon-go/v2 v2.0.3/go.mod h1:lPH+LVxH/ZEKRFpQxoiBAXaQTL90k9+rK/28HrPlM3c=
+github.com/Gurux/gxcommon-go/v2 v2.0.4 h1:xqOGYT2x+GdiTDpyENNTgmyQSAdnSbef5QF9V/SS6Lg=
+github.com/Gurux/gxcommon-go/v2 v2.0.4/go.mod h1:lf8KwA9rm1DisZu8S4eOTX1ugTc5HFTh+6zO1FNHSPA=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/go-ole/go-ole v1.3.0 h1:Dt6ye7+vXGIKZ7Xtk4s6/xVdGDQynvom7xCFEdWr6uE=
 github.com/go-ole/go-ole v1.3.0/go.mod h1:5LS6F96DhAwUc7C+1HLexzMXY1xGRSryjyPPKW6zv78=
@@ -35,8 +35,8 @@ golang.org/x/crypto v0.13.0/go.mod h1:y6Z2r+Rw4iayiXXAIxJIDAJ1zMW4yaTpebo8fPOliY
 golang.org/x/crypto v0.19.0/go.mod h1:Iy9bg/ha4yyC70EfRS8jz+B6ybOBKMaSxLj6P6oBDfU=
 golang.org/x/crypto v0.23.0/go.mod h1:CKFgDieR+mRhux2Lsu27y0fO304Db0wZe70UKqHu0v8=
 golang.org/x/crypto v0.26.0/go.mod h1:GY7jblb9wI+FOo5y8/S2oY4zWP07AkOJ4+jxCqdqn54=
-golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f h1:9XInO3BHJ9xLpOXYWKRPBYig5uAZhDldXvhC9HDAWoY=
-golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
+golang.org/x/exp v0.0.0-20261214193729-c46b427933ef h1:lIpDzNkfs0p31r/ptfVr5C+tBx/pyio4ZwxcKZgmCFI=
+golang.org/x/exp v0.0.0-20261214193729-c46b427933ef/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
 golang.org/x/mod v0.6.0-dev.0.20220419223038-86c51ed26bb4/go.mod h1:jJ57K6gSWd91VN4djpZkiMVwK6gcyfeH4XE8wZrZaV4=
 golang.org/x/mod v0.8.0/go.mod h1:iBbtSCu2XBx23ZKBPSOrRkjjQPZFPuis4dIYUhu/chs=
 golang.org/x/mod v0.12.0/go.mod h1:iBbtSCu2XBx23ZKBPSOrRkjjQPZFPuis4dIYUhu/chs=
